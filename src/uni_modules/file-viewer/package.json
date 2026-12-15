@@ -1,8 +1,8 @@
 {
-  "id": "flyfish-fileviewer",
+  "id": "file-viewer",
   "type": "module",
-  "displayName": "File Viewer · PDF 与 DOCX 文件预览",
-  "version": "0.1.0",
+  "displayName": "file-viewer",
+  "version": "0.1.1",
   "description": "在 uni-app Vue 3 页面里预览 PDF 和 Word（DOCX），按格式加载本地渲染资源。支持 H5 本地选文件及可选的阅读确认事件。",
   "keywords": [
     "PDF",

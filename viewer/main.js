@@ -6,7 +6,7 @@ import {
   envelope,
   validSession,
   staticPath,
-} from '../src/uni_modules/flyfish-fileviewer/protocol.js'
+} from '../src/uni_modules/file-viewer/protocol.js'
 
 const params = new URLSearchParams(location.hash.slice(1))
 const session = params.get('session'),
@@ -74,7 +74,7 @@ async function readSource() {
   const encoded = staticPath(path)
   if (!encoded || formatOf(path.split('/').pop()) !== format)
     throw Error('Invalid path')
-  // Resolve from uni_modules/flyfish-fileviewer/static/ under the host's own base directory.
+  // Resolve from uni_modules/file-viewer/static/ under the host's own base directory.
   const url = new URL('../../../' + encoded, location.href)
   const bytes = await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()

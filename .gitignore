@@ -8,4 +8,4 @@ unpackage/
 *.log
 .DS_Store
 src/static/field-notes.*
-src/uni_modules/flyfish-fileviewer/static/
+src/uni_modules/file-viewer/static/

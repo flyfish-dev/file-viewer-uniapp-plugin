@@ -13,7 +13,7 @@ import { createRequire } from 'node:module'
 import { samples } from './samples.mjs'
 
 const require = createRequire(import.meta.url)
-const out = 'src/uni_modules/flyfish-fileviewer/static'
+const out = 'src/uni_modules/file-viewer/static'
 const vendor = 'node_modules/@file-viewer/renderer-pdf/dist/vendor/pdfjs'
 const packages = new Set(['node_modules/@dcloudio/uni-webview-js'])
 await rm(out, { recursive: true, force: true })
@@ -77,13 +77,15 @@ for (const [name, entry] of Object.entries({
   }
 }
 const inventory = []
-for (const root of [...packages].sort()) {
+for (const root of packages) {
   const { name, version, license } = JSON.parse(
     await readFile(join(root, 'package.json'), 'utf8'),
   )
-  const notices = (await readdir(root)).filter((file) =>
-    /^(licen[cs]e|notice|third.party.notices|copyright)([_.-]|$)/i.test(file),
-  )
+  const notices = (await readdir(root))
+    .filter((file) =>
+      /^(licen[cs]e|notice|third.party.notices|copyright)([_.-]|$)/i.test(file),
+    )
+    .sort()
   for (const file of notices) {
     const dest = join(out, 'licenses', name, version, file)
     await mkdir(dirname(dest), { recursive: true })
@@ -91,6 +93,12 @@ for (const root of [...packages].sort()) {
   }
   inventory.push({ name, version, license, notices })
 }
+// The same dependency can resolve under a linked or a local node_modules tree.
+inventory.sort((a, b) => {
+  const left = a.name + '/' + a.version
+  const right = b.name + '/' + b.version
+  return left < right ? -1 : left > right ? 1 : 0
+})
 await writeFile(
   out + '/licenses/packages.json',
   JSON.stringify(inventory, null, 2) + '\n',

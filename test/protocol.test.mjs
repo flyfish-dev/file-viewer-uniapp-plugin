@@ -6,7 +6,7 @@ import {
   checkFrame,
   notice,
   envelope,
-} from '../src/uni_modules/flyfish-fileviewer/protocol.js'
+} from '../src/uni_modules/file-viewer/protocol.js'
 import {
   openDocument,
   course,

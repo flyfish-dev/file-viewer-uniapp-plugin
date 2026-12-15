@@ -1,4 +1,4 @@
-import { MAX_BYTES } from '../src/uni_modules/flyfish-fileviewer/protocol.js'
+import { MAX_BYTES } from '../src/uni_modules/file-viewer/protocol.js'
 /** Mount exactly one trusted PDF/DOCX buffer; caller owns the returned instance and its destroy() lifecycle. */
 export async function mountDocument(target, format, bytes, render, filename) {
   if (

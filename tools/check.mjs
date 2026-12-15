@@ -2,12 +2,16 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
 import { join } from 'node:path'
 
-const plugin = 'uni_modules/flyfish-fileviewer'
+const plugin = 'uni_modules/file-viewer'
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const manifest = await readJson('src/' + plugin + '/package.json')
 const project = await readJson('package.json')
 assert.equal(manifest.version, project.version)
-assert.equal(manifest.id, 'flyfish-fileviewer')
+assert.equal(manifest.id, 'file-viewer')
+assert.equal(manifest.displayName, manifest.id)
+assert.equal(plugin, 'uni_modules/' + manifest.id)
+const component = 'src/' + plugin + '/components/' + manifest.id + '/' + manifest.id + '.vue'
+assert.ok((await readFile(component, 'utf8')).includes(plugin + '/static/index.html'))
 assert.equal(manifest.dcloudext.type, 'component-vue')
 assert.equal(manifest.dcloudext.sale.regular.price, '0.00')
 assert.ok(

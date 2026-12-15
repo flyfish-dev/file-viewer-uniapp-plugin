@@ -3,7 +3,7 @@ import { readFile, mkdir, readdir, writeFile, lstat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
-const plugin = 'uni_modules/flyfish-fileviewer/'
+const plugin = 'uni_modules/file-viewer/'
 const { version } = JSON.parse(await readFile('src/' + plugin + 'package.json'))
 const entries = {}
 const allowedRoot = [
@@ -13,7 +13,7 @@ const allowedRoot = [
   'package.json',
   'protocol.js',
   'readme.md',
-  'components/flyfish-fileviewer/flyfish-fileviewer.vue',
+  'components/file-viewer/file-viewer.vue',
 ]
 for (const item of [
   ...allowedRoot,
@@ -55,7 +55,7 @@ async function pack(name, files) {
     'bytes',
   )
 }
-await pack('flyfish-fileviewer', entries)
+await pack('file-viewer', entries)
 for (const file of [
   'App.vue',
   'main.js',

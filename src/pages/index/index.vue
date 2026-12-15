@@ -11,7 +11,7 @@
     <!-- #ifdef H5 -->
     <button class="pick" @click="selectFile">Open a local file</button>
     <view v-if="local" style="height: 58vh">
-      <flyfish-fileviewer :file="local" lang="en" />
+      <file-viewer :file="local" lang="en" />
     </view>
     <!-- #endif -->
     <view v-if="course" class="record">

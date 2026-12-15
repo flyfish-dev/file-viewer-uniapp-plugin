@@ -71,7 +71,7 @@ function open() {
   title.value = props.file ? props.file.name : props.src.split('/').pop()
   format = formatOf(title.value)
   if (!format || (props.file ? !!props.src : !src)) return fail()
-  const path = 'uni_modules/flyfish-fileviewer/static/index.html'
+  const path = 'uni_modules/file-viewer/static/index.html'
   let root = ''
   // #ifdef H5
   if (

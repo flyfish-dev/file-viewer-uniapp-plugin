@@ -2,18 +2,20 @@
 
 在 Vue 3 的 uni-app 页面里打开 PDF 和 DOCX。把文件放在项目的 `static` 目录里，或在 H5 上让用户选一份本地文件。文档在当前设备上解析，不需要上传或跳转到系统阅读器。
 
-[试用示例](https://file-viewer-uniapp.wybaby168725532.chatgpt.site/) · [下载插件和示例工程](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/releases/latest) · [反馈问题](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/issues)
+[试用示例](https://uniapp.file-viewer.app/) · [下载插件和示例工程](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/releases/latest) · [反馈问题](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/issues)
 
 ## 接入
 
-用 HBuilderX 导入插件，或下载 Release 中的 `flyfish-fileviewer-0.1.0.zip`，把压缩包里的 `uni_modules` 合并到项目根目录。CLI 工程放在 `src/` 下。保留插件内的 `static` 目录，里面有渲染器、PDF Worker、字体和许可。使用默认 easycom 配置即可，无需额外安装 npm 包。
+从 GitHub 版 0.1.0 升级时，用 `uni_modules/file-viewer` 替换旧的 `uni_modules/flyfish-fileviewer`，把 `<flyfish-fileviewer>` 改为 `<file-viewer>`。属性和事件不变。
+
+用 HBuilderX 导入插件，或下载 Release 中的 `file-viewer-0.1.1.zip`，把压缩包里的 `uni_modules` 合并到项目根目录。CLI 工程放在 `src/` 下。保留插件内的 `static` 目录，里面有渲染器、PDF Worker、字体和许可。使用默认 easycom 配置即可，无需额外安装 npm 包。
 
 把自己的文件放到 `static/guide.pdf`，在页面里写入以下代码。把文件名换成 `guide.docx` 即可预览 Word 文档。
 
 ```vue
 <template>
   <view style="height: 80vh">
-    <flyfish-fileviewer src="/static/guide.pdf" @error="onError" />
+    <file-viewer src="/static/guide.pdf" @error="onError" />
   </view>
 </template>
 
@@ -30,7 +32,7 @@ H5 还可以绑定一个浏览器 `File` 对象。只传入 `file` 或 `src` 其
 <template>
   <button @click="choose">选择 PDF 或 DOCX</button>
   <view v-if="file" style="height: 70vh">
-    <flyfish-fileviewer :file="file" />
+    <file-viewer :file="file" />
   </view>
 </template>
 

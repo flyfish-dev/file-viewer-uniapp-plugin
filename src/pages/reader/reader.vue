@@ -1,6 +1,6 @@
 <template>
   <view class="reader">
-    <flyfish-fileviewer
+    <file-viewer
       v-if="id"
       :src="'/static/field-notes.' + id"
       lang="en"
