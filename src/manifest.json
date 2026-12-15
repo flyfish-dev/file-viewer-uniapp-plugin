@@ -1,0 +1,31 @@
+{
+  "name": "File Viewer",
+  "appid": "",
+  "vueVersion": "3",
+  "description": "In-app PDF and DOCX reader",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "distribute": {
+      "android": {
+        "minSdkVersion": 21,
+        "abiFilters": [
+          "arm64-v8a",
+          "armeabi-v7a"
+        ]
+      }
+    }
+  },
+  "h5": {
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "uniStatistics": {
+    "enable": false
+  }
+}

@@ -1,0 +1,73 @@
+import { readFile, readdir, stat } from 'node:fs/promises'
+import { strict as assert } from 'node:assert'
+import { join } from 'node:path'
+
+const plugin = 'uni_modules/flyfish-fileviewer'
+const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
+const manifest = await readJson('src/' + plugin + '/package.json')
+const project = await readJson('package.json')
+assert.equal(manifest.version, project.version)
+assert.equal(manifest.id, 'flyfish-fileviewer')
+assert.equal(manifest.dcloudext.type, 'component-vue')
+assert.equal(manifest.dcloudext.sale.regular.price, '0.00')
+assert.ok(
+  manifest.keywords.length <= 5 &&
+    Object.values(manifest.dcloudext.declaration).every(Boolean),
+)
+const files = (
+  await readdir('src/' + plugin + '/static', {
+    recursive: true,
+    withFileTypes: true,
+  })
+).filter((f) => f.isFile())
+const inventory = await readJson(
+  'src/' + plugin + '/static/licenses/packages.json',
+)
+for (const dep of inventory) {
+  assert.ok(dep.license)
+  if (
+    dep.name.startsWith('@file-viewer/renderer-') ||
+    dep.name === '@file-viewer/core'
+  ) {
+    assert.equal(dep.version, project.dependencies['@file-viewer/core'])
+  }
+  assert.ok(dep.notices.length || dep.name === '@dcloudio/uni-webview-js')
+}
+for (const name of [
+  'index.html',
+  'reader.js',
+  'native-bridge.js',
+  'docx.js',
+  'pdf.js',
+  'pdf/pdf.worker.mjs',
+  'pdf/LICENSE',
+  'pdf/NOTICE',
+  'pdf/cmaps/LICENSE',
+  'pdf/wasm/LICENSE_OPENJPEG',
+  'pdf/standard_fonts/LICENSE_FOXIT',
+]) {
+  assert.ok((await stat('src/' + plugin + '/static/' + name)).size)
+}
+for (const target of ['h5', 'app']) {
+  const dir = 'dist/build/' + target
+  for (const file of files) {
+    const path = join(file.parentPath, file.name)
+    const actual = await readFile(join(dir, path.slice(4)))
+    assert.ok(
+      actual.equals(await readFile(path)),
+      target + ' asset mismatch: ' + path,
+    )
+  }
+  for (const format of ['pdf', 'docx']) {
+    const path = '/static/field-notes.' + format
+    assert.ok((await readFile('src' + path)).equals(await readFile(dir + path)))
+  }
+}
+const app = await readFile('dist/build/app/app-service.js', 'utf8')
+assert.ok(app.includes('/' + plugin + '/static/index.html'))
+assert.ok(!app.includes('uni.openDocument('))
+console.log(
+  'H5 and App-vue: ' +
+    files.length +
+    ' local reader assets match byte-for-byte on both targets.',
+)

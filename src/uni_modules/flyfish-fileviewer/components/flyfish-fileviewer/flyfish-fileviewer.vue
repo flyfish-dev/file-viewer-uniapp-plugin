@@ -1,0 +1,177 @@
+<template>
+  <view class="fv-host">
+    <text v-if="failed" class="fv-error" role="alert">{{ errorText }}</text>
+    <!-- #ifdef H5 -->
+    <iframe
+      v-else-if="url"
+      :key="session"
+      ref="frame"
+      :src="url"
+      class="fv-reader"
+      :title="title"
+      referrerpolicy="no-referrer"
+      @error="fail"
+    />
+    <!-- #endif -->
+    <!-- #ifdef APP-PLUS -->
+    <web-view
+      v-else-if="url"
+      :key="session"
+      :src="url"
+      :update-title="false"
+      @message="onNativeMessage"
+    />
+    <!-- #endif -->
+  </view>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  MAX_BYTES,
+  staticPath,
+  formatOf,
+  notice,
+  checkFrame,
+  envelope,
+} from '../../protocol.js'
+
+const props = defineProps({
+  src: { type: String, default: '' },
+  file: { type: Object, default: null },
+  confirmReading: Boolean,
+  lang: { type: String, default: 'zh' },
+})
+const emit = defineEmits(['ready', 'error', 'request-confirmation'])
+const frame = ref(null),
+  url = ref(''),
+  failed = ref(false),
+  title = ref('')
+const errorText = computed(() =>
+  props.lang === 'en'
+    ? 'Cannot preview this file. Use a valid PDF or DOCX up to 32 MiB.'
+    : '无法预览，请检查文件路径，或换一份不超过 32 MiB 的 PDF 或 DOCX。',
+)
+let session,
+  format,
+  sequence = 0,
+  ready,
+  requested,
+  delivered
+function fail() {
+  if (failed.value) return
+  failed.value = true
+  url.value = ''
+  emit('error', { message: errorText.value })
+}
+function open() {
+  session = Date.now().toString(36) + '-' + (++sequence).toString(36)
+  ready = requested = delivered = failed.value = false
+  const src = staticPath(props.src)
+  title.value = props.file ? props.file.name : props.src.split('/').pop()
+  format = formatOf(title.value)
+  if (!format || (props.file ? !!props.src : !src)) return fail()
+  const path = 'uni_modules/flyfish-fileviewer/static/index.html'
+  let root = ''
+  // #ifdef H5
+  if (
+    props.file &&
+    (!(props.file instanceof File) ||
+      !props.file.size ||
+      props.file.size > MAX_BYTES)
+  )
+    return fail()
+  root = new URL(path, document.baseURI).href
+  // #endif
+  // #ifdef APP-PLUS
+  if (props.file) return fail()
+  root = '/' + path
+  // #endif
+  if (!root) return fail()
+  url.value =
+    root +
+    '#session=' +
+    session +
+    '&doc=' +
+    format +
+    '&lang=' +
+    (props.lang === 'en' ? 'en' : 'zh') +
+    '&confirm=' +
+    (props.confirmReading ? '1' : '0') +
+    (src ? '&src=' + encodeURIComponent(props.src) : '')
+}
+function receive(data, sender) {
+  if (failed.value) return
+  const type = notice(data, session, format)
+  if (type === 'error') return fail()
+  if (type === 'ready' && !ready) {
+    ready = true
+    emit('ready', { format })
+  }
+  if (type === 'request-confirmation' && props.confirmReading && ready) {
+    if (!requested) {
+      requested = true
+      emit('request-confirmation', { format })
+    }
+    // #ifdef H5
+    sender.postMessage(envelope('accepted', session, format), location.origin)
+    // #endif
+  }
+  // #ifdef H5
+  if (type === 'need-file' && props.file && !delivered) {
+    delivered = true
+    sender.postMessage(
+      { ...envelope('file', session, format), file: props.file },
+      location.origin,
+    )
+  }
+  // #endif
+}
+// #ifdef H5
+function onMessage(event) {
+  if (checkFrame(event, frame.value?.contentWindow, location.origin))
+    receive(event.data, event.source)
+}
+// #endif
+// #ifdef APP-PLUS
+function onNativeMessage(event) {
+  const list = event?.detail?.data
+  if (Array.isArray(list) && list.length <= 32)
+    list.forEach((data) => receive(data))
+}
+// #endif
+onMounted(() => {
+  // #ifdef H5
+  window.addEventListener('message', onMessage)
+  // #endif
+  open()
+})
+watch(() => [props.src, props.file, props.confirmReading, props.lang], open)
+onUnmounted(() => {
+  // #ifdef H5
+  window.removeEventListener('message', onMessage)
+  // #endif
+})
+</script>
+
+<style scoped>
+.fv-host {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  background: #edf2f1;
+}
+.fv-reader {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+.fv-error {
+  display: block;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #823015;
+}
+</style>

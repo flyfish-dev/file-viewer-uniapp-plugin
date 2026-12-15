@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.release/
+.artifacts/
+.hbuilderx/
+.hx/
+unpackage/
+*.log
+.DS_Store
+src/static/field-notes.*
+src/uni_modules/flyfish-fileviewer/static/

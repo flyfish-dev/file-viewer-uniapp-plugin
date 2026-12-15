@@ -1,0 +1,36 @@
+{
+  "name": "file-viewer-uniapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:viewer": "node tools/bundle.mjs",
+    "build:h5": "npm run build:viewer && uni build -p h5",
+    "build:app": "npm run build:viewer && uni build -p app",
+    "dev:h5": "npm run build:viewer && uni -p h5 --host 127.0.0.1",
+    "test:browser": "node tools/browser.mjs",
+    "check:build": "node tools/check.mjs",
+    "pack:plugin": "node tools/archive.mjs"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030920261208002",
+    "@dcloudio/uni-app-plus": "3.0.0-5030920261208002",
+    "@dcloudio/uni-components": "3.0.0-5030920261208002",
+    "@dcloudio/uni-h5": "3.0.0-5030920261208002",
+    "@dcloudio/uni-webview-js": "0.0.3",
+    "@file-viewer/core": "3.4.1",
+    "@file-viewer/renderer-pdf": "3.4.1",
+    "@file-viewer/renderer-word": "3.4.1",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208002",
+    "@vue/compiler-sfc": "3.4.21",
+    "esbuild": "0.20.2",
+    "fflate": "0.8.2",
+    "playwright-core": "1.57.0",
+    "vite": "5.2.8"
+  }
+}

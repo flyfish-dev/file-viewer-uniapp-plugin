@@ -1,0 +1,105 @@
+{
+  "id": "flyfish-fileviewer",
+  "type": "module",
+  "displayName": "File Viewer · PDF 与 DOCX 文件预览",
+  "version": "0.1.0",
+  "description": "在 uni-app Vue 3 页面里预览 PDF 和 Word（DOCX），按格式加载本地渲染资源。支持 H5 本地选文件及可选的阅读确认事件。",
+  "keywords": [
+    "PDF",
+    "DOCX",
+    "Word",
+    "文件预览",
+    "文档阅读"
+  ],
+  "repository": "https://github.com/flyfish-dev/file-viewer-uniapp-plugin",
+  "license": "Apache-2.0",
+  "engines": {
+    "HBuilderX": "^4.71.0",
+    "uni-app": "^4.71.0"
+  },
+  "dcloudext": {
+    "type": "component-vue",
+    "category": [
+      "前端组件",
+      "通用组件"
+    ],
+    "sale": {
+      "regular": {
+        "price": "0.00"
+      },
+      "sourcecode": {
+        "price": "0.00"
+      }
+    },
+    "contact": {
+      "qq": ""
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "插件不采集用户信息，不上传文档。预览资源和示例由宿主提供，H5 选择的文件在本地解析。",
+      "permissions": "无"
+    },
+    "darkmode": "x",
+    "i18n": "√",
+    "widescreen": "√"
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": {
+        "tcb": "x",
+        "aliyun": "x",
+        "alipay": "x"
+      },
+      "client": {
+        "uni-app": {
+          "vue": {
+            "vue2": "x",
+            "vue3": "√"
+          },
+          "web": {
+            "safari": "-",
+            "chrome": "√"
+          },
+          "app": {
+            "vue": "-",
+            "nvue": "x",
+            "android": "-",
+            "ios": "-",
+            "harmony": "x"
+          },
+          "mp": {
+            "weixin": "x",
+            "alipay": "x",
+            "toutiao": "x",
+            "baidu": "x",
+            "kuaishou": "x",
+            "jd": "x",
+            "harmony": "x",
+            "qq": "x",
+            "lark": "x"
+          },
+          "quickapp": {
+            "huawei": "x",
+            "union": "x"
+          }
+        },
+        "uni-app-x": {
+          "web": {
+            "safari": "x",
+            "chrome": "x"
+          },
+          "app": {
+            "android": "x",
+            "ios": "x",
+            "harmony": "x"
+          },
+          "mp": {
+            "weixin": "x"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: #edf2f1;
+  color: #123f36;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+#surface {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+}
+#status {
+  padding: 14px 16px;
+  margin: 0;
+}
+#status.done {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+footer {
+  padding: 12px 16px max(env(safe-area-inset-bottom), 12px);
+  background: white;
+}
+button {
+  width: 100%;
+  color: #fff;
+  background: #00634d;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  background: #506865;
+}
+footer span {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 14px;
+}
