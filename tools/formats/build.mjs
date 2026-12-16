@@ -60,6 +60,10 @@ async function install(groups, out, version) {
     const bytes = await readFile(join(out, path))
     if (bytes.length !== size || sha(bytes) !== sha256) throw Error('Invalid asset ' + path)
   }
+  // The package migration guide is a development document, not a runtime
+  // resource. Keep it with the original receipts, outside the WebView.
+  if (seen.has('vendor/ppt/README.md'))
+    await rename(join(out, 'vendor/ppt/README.md'), join(out, '../ppt-package-readme.md'))
   // Retain the installer receipt outside the shipped runtime.
   for (const name of ['file-viewer-copy-assets.manifest.json', 'file-viewer-copy-assets.receipt.json', 'flyfish-viewer-assets.json', 'flyfish-viewer-manifest.json']) {
     await rename(join(out, name), join(out, '..', name))

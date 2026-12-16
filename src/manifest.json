@@ -3,8 +3,8 @@
   "appid": "",
   "vueVersion": "3",
   "description": "In-app file preview with locally bundled renderers",
-  "versionName": "0.2.0",
-  "versionCode": "3",
+  "versionName": "0.2.1",
+  "versionCode": "4",
   "transformPx": false,
   "app-plus": {
     "usingComponents": true,
@@ -13,6 +13,8 @@
     "distribute": {
       "android": {
         "minSdkVersion": 21,
+        "permissionPhoneState": { "request": "none" },
+        "permissionExternalStorage": { "request": "none" },
         "abiFilters": [
           "arm64-v8a",
           "armeabi-v7a"

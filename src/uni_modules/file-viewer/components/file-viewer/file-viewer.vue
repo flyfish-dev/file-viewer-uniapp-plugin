@@ -38,6 +38,10 @@ import {
   envelope,
 } from '../../protocol.js'
 
+// #ifdef APP-PLUS
+import { openAndroidReader } from '../../app-android.js'
+let closeAndroid
+// #endif
 const props = defineProps({
   src: { type: String, default: '' },
   file: { type: Object, default: null },
@@ -67,6 +71,9 @@ function fail() {
   emit('error', { message: errorText.value })
 }
 function open() {
+  // #ifdef APP-PLUS
+  closeAndroid?.()
+  // #endif
   session = Date.now().toString(36) + '-' + (++sequence).toString(36)
   ready = requested = delivered = failed.value = false
   let src = staticPath(props.src, profile.formats)
@@ -93,9 +100,8 @@ function open() {
   root = '/' + path
   // #endif
   if (!root) return fail()
-  url.value =
-    root +
-    '#session=' +
+  const query =
+    'session=' +
     session +
     '&doc=' +
     format +
@@ -104,6 +110,19 @@ function open() {
     '&confirm=' +
     (props.confirmReading ? '1' : '0') +
     (src ? '&src=' + encodeURIComponent(props.src) : '')
+  // #ifdef APP-PLUS
+  if (plus.os.name === 'Android') {
+    const pages = getCurrentPages()
+    const host = pages[pages.length - 1]?.$getAppWebview()
+    try {
+      closeAndroid = openAndroidReader({
+        host, session, format, formats: profile.formats, src: props.src, query, receive, fail,
+      })
+    } catch { fail() }
+    return
+  }
+  // #endif
+  url.value = root + '#' + query
 }
 function receive(data, sender) {
   if (failed.value) return
@@ -153,6 +172,9 @@ onMounted(() => {
 })
 watch(() => [props.src, props.file, props.confirmReading, props.lang], open)
 onUnmounted(() => {
+  // #ifdef APP-PLUS
+  closeAndroid?.()
+  // #endif
   // #ifdef H5
   window.removeEventListener('message', onMessage)
   // #endif

@@ -1,21 +1,22 @@
 {
   "id": "file-viewer",
   "type": "module",
-  "displayName": "file-viewer",
-  "version": "0.2.0",
-  "description": "在 H5、App-vue 和 uni-app x 中预览文件。默认含 PDF、DOCX，支持按格式打包，按需加载。",
+  "displayName": "File Viewer 多格式文件预览",
+  "version": "0.2.1",
+  "description": "在 uni-app 和 uni-app x 中本地预览 Office 文档、PDF、图纸、图片和音视频。按格式打包，打开文件时再加载对应的渲染器。",
   "keywords": [
-    "PDF",
-    "DOCX",
-    "Word",
     "文件预览",
-    "文档阅读"
+    "Office",
+    "PDF",
+    "CAD",
+    "多格式"
   ],
   "repository": "https://github.com/flyfish-dev/file-viewer-uniapp-plugin",
   "license": "Apache-2.0",
   "engines": {
     "HBuilderX": "^4.71.0",
-    "uni-app": "^4.71.0"
+    "uni-app": "^4.71",
+    "uni-app-x": "^5.07"
   },
   "dcloudext": {
     "type": "component-vue",
@@ -65,7 +66,7 @@
           "app": {
             "vue": "√",
             "nvue": "x",
-            "android": "-",
+            "android": "√",
             "ios": "√",
             "harmony": "x"
           },

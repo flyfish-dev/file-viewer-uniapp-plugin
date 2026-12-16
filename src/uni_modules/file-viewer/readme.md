@@ -1,12 +1,14 @@
-# File Viewer for uni-app
+# File Viewer 多格式文件预览
 
-在 Vue 3 的 uni-app 页面预览文件。默认支持 PDF 和 DOCX，也可以按项目需要打包表格、演示文稿、图纸、压缩包等格式。把文件放在项目的 `static` 目录里，或在 H5 上让用户选一份本地文件。文档在当前设备上解析，不需要上传或跳转到系统阅读器。
+在 uni-app 和 uni-app x 里直接查看 Office 文档、PDF、图纸、图片、压缩包和音视频。文件在设备上处理，无需上传或跳转到其他应用。
+
+轻量包内含 PDF 和 DOCX。项目可以选用全量包，也可以只打包需要的格式。打开文件时再加载对应的渲染器。
 
 [试用示例](https://uniapp.file-viewer.app/) · [下载插件和示例工程](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/releases/latest) · [反馈问题](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/issues)
 
 ## 接入
 
-用 HBuilderX 导入插件，或下载 Release 中的 `file-viewer-0.2.0.zip`，把压缩包里的 `uni_modules` 合并到项目根目录。CLI 工程放在 `src/` 下。保留插件内的 `static` 目录，里面有渲染器、PDF Worker、字体和许可。使用默认 easycom 配置即可，无需额外安装 npm 包。
+用 HBuilderX 导入插件，或下载 Release 中的 `file-viewer-0.2.1.zip`，把压缩包里的 `uni_modules` 合并到项目根目录。CLI 工程放在 `src/` 下。保留插件内的 `static` 目录，里面有渲染器、PDF Worker、字体和许可。使用默认 easycom 配置即可，无需额外安装 npm 包。
 
 把自己的文件放到 `static/guide.pdf`，在页面里写入以下代码。把文件名换成 `guide.docx` 即可预览 Word 文档。
 
@@ -83,7 +85,7 @@ if (fileViewerFormats.includes('pdf')) {
 
 ## 按格式打包
 
-[DCloud 轻量包](https://ext.dcloud.net.cn/plugin?id=31519)预装 PDF 和 DOCX。[更多组合](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/releases/tag/v0.2.0)可直接下载，含 TXT、PDF、四种办公格式、七种常用格式和全量包。需要更多格式或只保留一种时，在本仓库的源码工程里生成定制包。最终项目直接使用生成的 `uni_modules/file-viewer`，无需安装构建工具。
+[DCloud 轻量包](https://ext.dcloud.net.cn/plugin?id=31519)预装 PDF 和 DOCX。[更多组合](https://github.com/flyfish-dev/file-viewer-uniapp-plugin/releases/tag/v0.2.1)可直接下载，含 TXT、PDF、四种办公格式、七种常用格式和全量包。需要更多格式或只保留一种时，在本仓库的源码工程里生成定制包。最终项目直接使用生成的 `uni_modules/file-viewer`，无需安装构建工具。
 
 ```sh
 npm ci
@@ -126,11 +128,11 @@ npm run pack:plugin
 
 - 单个文件最大 32 MiB。请使用可信文件，受密码保护、损坏或过于复杂的文件可能无法预览。旧版 DOC 需选择 `doc` 或 `office`。扩展名可选不代表每种内容或设备都已验证。
 - **Vue 3 H5** 支持静态文件和选取本地文件。网页需通过 HTTP(S) 提供，同源部署阅读器。服务端将 `.mjs` 作为 JavaScript、`.wasm` 作为 `application/wasm` 返回，允许本站 iframe 和 Worker。应用首次加载需要取得静态资源，插件不提供断网缓存。
-- **App-vue 和 uni-app x** 提供免费适配。使用 HBuilderX 5.07 标准基座测试。uni-app x 在 Android 16、iOS 18.4 模拟器中打开了 PDF、DOCX、XLSX 和 PPTX 样例。App-vue 已在 iOS 模拟器验证独立页面。请用实际文件在目标真机上测试，特别是依赖 Worker、WASM 或音视频解码的格式。
+- **App-vue 和 uni-app x** 提供免费适配。使用 HBuilderX 5.07 标准基座测试。uni-app x 在 Android 16、iOS 18.4 模拟器中打开了 PDF、DOCX、XLSX 和 PPTX 样例。App-vue 已在 Android 16 和 iOS 模拟器验证独立页面。请用实际文件在目标真机上测试，特别是依赖 Worker、WASM 或音视频解码的格式。
 - 不支持 Vue 2、nvue 和小程序。插件不申请系统权限，不采集用户信息。宿主应用及调试基座的权限由其自身配置决定。
 
 ## 许可
 
 插件、格式选配和 App 适配免费。商业 Office 引擎需[单独授权](https://dev.flyfish.group/shop)，价格面议。公开下载包不含商业引擎。
 
-适配代码采用 Apache-2.0。使用 File Viewer 3.4.1 公开渲染器。分发时请保留 `LICENSE`、`NOTICE.md` 和完整的 `static` 目录，包括第三方许可、源码提供说明和旧版 PPT 的内置水印。
+适配代码采用 Apache-2.0。使用 File Viewer 3.4.1 公开渲染器。分发时请保留 `LICENSE`、`NOTICE.md` 和完整的 `static` 目录，包括第三方许可和源码提供说明。

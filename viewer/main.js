@@ -10,7 +10,7 @@ import {
 } from '../src/uni_modules/file-viewer/protocol.js'
 
 const formats = __FV_FORMATS__
-let params, session, format, en
+let params, session, format, en, appVue
 const nativeX = window.parent === window && !location.hash && location.protocol === 'file:'
 const status = document.querySelector('#status')
 const footer = document.querySelector('footer'),
@@ -22,6 +22,10 @@ let rendered,
   pending = false
 
 function send(type) {
+  if (appVue) {
+    document.title = 'fv1:' + session + ':' + format + ':' + type
+    return true
+  }
   const data = envelope(type, session, format)
   if (embedded) window.parent.postMessage(data, location.origin)
   else if (
@@ -145,7 +149,9 @@ async function readSource() {
   const path = params.get('src')
   if (!path && embedded && !params.has('src')) return pickFile()
   if (privatePath(path, formats) && formatOf(path.split('/').pop(), formats) === format)
-    return readAppFile(path, controller.signal)
+    return appVue
+      ? {bytes: await receiveNativeBytes('need-file', controller.signal), name: path.split('/').pop()}
+      : readAppFile(path, controller.signal)
   const encoded = staticPath(path, formats)
   if (!encoded || formatOf(path.split('/').pop(), formats) !== format)
     throw Error('Invalid path')
@@ -297,8 +303,9 @@ window.addEventListener('pagehide', (event) => {
   controller.abort()
   rendered?.destroy?.()
 })
-function openReader(query) {
+function openReader(query, bridge) {
   if (params || controller.signal.aborted) return
+  appVue = nativeX && bridge === 'app-vue'
   params = new URLSearchParams(query)
   session = params.get('session')
   format = params.get('doc')

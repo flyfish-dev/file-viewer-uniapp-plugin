@@ -16,6 +16,7 @@ const allowedRoot = [
   'changelog.md',
   'package.json',
   'protocol.js',
+  'app-android.js',
   'index.js',
   'pages/preview/preview.vue',
   'components/file-viewer/file-viewer.uvue',

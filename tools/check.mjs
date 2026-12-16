@@ -8,7 +8,16 @@ const manifest = await readJson('src/' + plugin + '/package.json')
 const project = await readJson('package.json')
 assert.equal(manifest.version, project.version)
 assert.equal(manifest.id, 'file-viewer')
-assert.equal(manifest.displayName, manifest.id)
+assert.equal(manifest.displayName, 'File Viewer 多格式文件预览')
+for (const path of ['src/manifest.json', 'examples/uni-app-x/manifest.json']) {
+  const example = await readJson(path)
+  assert.equal(example.versionName, project.version)
+  assert.equal(example.uniStatistics.enable, false)
+}
+const android = (await readJson('src/manifest.json'))['app-plus'].distribute.android
+for (const permission of ['permissionPhoneState', 'permissionExternalStorage']) {
+  assert.equal(android[permission].request, 'none')
+}
 assert.equal(plugin, 'uni_modules/' + manifest.id)
 const component = 'src/' + plugin + '/components/' + manifest.id + '/' + manifest.id + '.vue'
 assert.ok((await readFile(component, 'utf8')).includes(plugin + '/static/index.html'))
