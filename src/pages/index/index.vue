@@ -5,9 +5,12 @@
     <text class="intro"
       >Read a sample inside the app. No system reader or upload.</text
     >
-    <button v-for="(label, id) in documents" :key="id" @click="open(id)">
+    <button v-for="(label, id) in samples" :key="id" @click="open(id)">
       Open {{ label }}
     </button>
+    <!-- #ifdef APP-PLUS -->
+    <button v-if="samples.pdf" @click="openPreview">Preview PDF in app</button>
+    <!-- #endif -->
     <!-- #ifdef H5 -->
     <button class="pick" @click="selectFile">Open a local file</button>
     <view v-if="local" style="height: 58vh">
@@ -34,12 +37,20 @@
 </template>
 <script setup>
 import { shallowRef } from 'vue'
+import profile from '../../uni_modules/file-viewer/static/formats.json'
+// #ifdef APP-PLUS
+import { openFileViewer } from '../../uni_modules/file-viewer/index.js'
+function openPreview() {
+  openFileViewer({ src: '/static/field-notes.pdf', lang: 'en' })
+}
+// #endif
+const samples = Object.fromEntries(Object.entries(documents).filter(([id]) => profile.formats.includes(id)))
 const local = shallowRef(null)
 // #ifdef H5
 function selectFile() {
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = '.docx,.pdf'
+  input.accept = profile.formats.map(ext => '.' + ext).join(',')
   input.onchange = () => {
     local.value = input.files[0] || null
   }

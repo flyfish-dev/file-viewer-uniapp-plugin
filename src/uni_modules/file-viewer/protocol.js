@@ -2,7 +2,8 @@ export const MAX_BYTES = 32 * 1024 * 1024
 export const validSession = (value) =>
   typeof value === 'string' && /^[a-z0-9-]{8,80}$/.test(value)
 
-export function formatOf(name) {
+const defaults = ['pdf', 'docx']
+export function formatOf(name, formats = defaults) {
   if (
     typeof name !== 'string' ||
     !name.length ||
@@ -10,22 +11,33 @@ export function formatOf(name) {
     /[/\\\x00-\x1f]/.test(name)
   )
     return
-  return /^.+\.(pdf|docx)$/i.exec(name)?.[1].toLowerCase()
+  const ext = /^.+\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase()
+  return ext && formats.includes(ext) ? ext : undefined
 }
 
-// Only paths under the application's own static directory. Never navigate to a caller's URL.
-export function staticPath(src) {
-  if (typeof src !== 'string' || src.length > 1024 || !/^\/?static\//.test(src))
+// Only application-owned files. Never navigate the WebView to a caller's URL.
+function checkedPath(src, formats, prefix) {
+  if (typeof src !== 'string' || src.length > 1024 || !prefix.test(src))
     return
   const parts = src.replace(/^\//, '').split('/')
   if (
-    !formatOf(parts.at(-1)) ||
+    !formatOf(parts[parts.length - 1], formats) ||
     parts.some(
       (p) => !p || p === '.' || p === '..' || /[\\%?#:\x00-\x1f]/.test(p),
     )
   )
     return
   return parts.map(encodeURIComponent).join('/')
+}
+
+export function staticPath(src, formats = defaults) {
+  return checkedPath(src, formats, /^\/?static\//)
+}
+
+// The app must explicitly stage a file in this private directory. Do not
+// expose arbitrary app storage, device paths or URLs to the embedded page.
+export function privatePath(src, formats = defaults) {
+  return checkedPath(src, formats, /^_doc\/file-viewer\//)
 }
 
 export function checkFrame(event, frame, origin) {
@@ -37,10 +49,10 @@ export function checkFrame(event, frame, origin) {
   )
 }
 
-export function notice(message, session, format) {
+export function notice(message, session, format, formats = defaults) {
   if (
     !validSession(session) ||
-    !['pdf', 'docx'].includes(format) ||
+    !formats.includes(format) ||
     !message ||
     typeof message !== 'object' ||
     Array.isArray(message) ||

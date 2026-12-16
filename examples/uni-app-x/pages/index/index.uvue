@@ -1,0 +1,13 @@
+<template>
+  <view style="flex: 1">
+    <view style="flex-direction: row; padding: 8px">
+      <button size="mini" @click="src = '/static/field-notes.pdf'">PDF</button>
+      <button size="mini" @click="src = '/static/field-notes.docx'">DOCX</button>
+    </view>
+    <file-viewer :src="src" lang="en" />
+  </view>
+</template>
+
+<script setup lang="uts">
+const src = ref('/static/field-notes.pdf')
+</script>

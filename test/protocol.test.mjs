@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   staticPath,
+  privatePath,
   formatOf,
   checkFrame,
   notice,
@@ -17,6 +18,16 @@ const session = 'abc12345-1',
   frame = {},
   origin = 'https://reader.example'
 const data = envelope('request-confirmation', session, 'pdf')
+test('the native reader can only access files explicitly staged for it', () => {
+  assert.equal(privatePath('_doc/file-viewer/报表 1.xlsx', ['xlsx']),
+    '_doc/file-viewer/' + encodeURIComponent('报表 1.xlsx'))
+  for (const path of ['_doc/other.pdf', '_doc/file-viewer/../../a.pdf',
+    '_doc/file-viewer/%2e%2e/a.pdf', '_doc/file-viewer/a.txt', 'file:///tmp/a.pdf',
+    '_doc/file-viewer/a?b.pdf', '_doc/file-viewer/a\\b.pdf', 'https://example.org/a.pdf']) {
+    assert.equal(privatePath(path), undefined)
+  }
+  assert.equal(staticPath('_doc/file-viewer/a.pdf'), undefined)
+})
 test('only a message from our own frame and origin can enter the reader', () => {
   assert.ok(checkFrame({ source: frame, origin }, frame, origin))
   for (const [source, o] of [
@@ -81,4 +92,15 @@ test('reading is independent per session and requires explicit confirmation', ()
   confirmReading()
   assert.equal(course.value.confirmed, true)
   assert.throws(() => openDocument('__proto__'))
+})
+test('custom extensions gate file, static path and session messages together', () => {
+  const allowed = ['xlsx', 'txt']
+  assert.equal(formatOf('表 #1%.XLSX', allowed), 'xlsx')
+  assert.equal(formatOf('report.XLS', allowed), undefined)
+  assert.equal(staticPath('static/a.pdf', allowed), undefined)
+  assert.equal(staticPath('static/example.TXT', allowed), 'static/example.TXT')
+  assert.equal(staticPath('static/../private.txt', allowed), undefined)
+  assert.equal(notice(data, session, 'pdf', allowed), undefined)
+  assert.equal(notice(envelope('ready', session, 'xlsx'), session, 'xlsx', allowed), 'ready')
+  assert.equal(formatOf('a.__proto__', allowed), undefined)
 })

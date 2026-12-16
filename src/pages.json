@@ -11,6 +11,10 @@
       "style": {
         "navigationBarTitleText": "Document reader"
       }
+    },
+    {
+      "path": "uni_modules/file-viewer/pages/preview/preview",
+      "style": { "navigationBarTitleText": "File Viewer" }
     }
   ],
   "globalStyle": {

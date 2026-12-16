@@ -2,6 +2,15 @@
 export default {}
 </script>
 <style>
+/* #ifdef H5 */
+/* uni-h5 otherwise preloads its navigation shadow from a CDN after 3 s. */
+body::after {
+  animation: none !important;
+}
+.uni-page-head::after {
+  background-image: none !important;
+}
+/* #endif */
 page {
   background: #f5f8fc;
   color: #143b55;

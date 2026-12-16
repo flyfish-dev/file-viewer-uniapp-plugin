@@ -1,0 +1,153 @@
+<template>
+  <view class="fv-host">
+    <text v-if="failed" class="fv-error">{{ lang == 'en' ? 'Could not preview this file.' : '无法打开文件，请检查路径和格式。' }}</text>
+    <web-view v-else-if="session.length > 0" :key="session" ref="reader" class="fv-reader"
+      src="/uni_modules/file-viewer/static/index.html"
+      @load="loaded" @message="receive" @error="fail" />
+  </view>
+</template>
+
+<script setup lang="uts">
+const props = defineProps({
+  src: { type: String, required: true },
+  lang: { type: String, default: 'zh' },
+  confirmReading: { type: Boolean, default: false },
+})
+const emit = defineEmits(['ready', 'error', 'request-confirmation'])
+const failed = ref(false)
+const reader = ref<UniWebViewElement | null>(null)
+const session = ref('')
+let query = ''
+let sentFile = false
+let sentWorker = false
+let sequence = 0
+let format = ''
+let ready = false
+let requested = false
+
+function fail() {
+  if (failed.value) return
+  failed.value = true
+  query = ''
+  emit('error', { message: 'Could not preview this file.' })
+}
+
+function openDocument() {
+  const src = props.src
+  sequence++
+  session.value = 'viewer-' + Date.now().toString() + '-' + sequence.toString()
+  ready = false
+  requested = false
+  sentFile = false
+  sentWorker = false
+  failed.value = false
+  if (src.length > 1024 || !src.startsWith('/static/')) {
+    fail()
+    return
+  }
+  const parts = src.substring(1).split('/')
+  for (const part of parts) {
+    if (part.length == 0 || part == '.' || part == '..' || /[\\%?#:\x00-\x1f]/.test(part)) {
+      fail()
+      return
+    }
+  }
+  const name = parts[parts.length - 1]
+  const dot = name.lastIndexOf('.')
+  format = name.substring(dot + 1).toLowerCase()
+  if (dot < 1 || name.length > 255 || !/^[a-z0-9]+$/.test(format)) {
+    fail()
+    return
+  }
+  // The local reader verifies the build's actual extension allowlist.
+  query = 'session=' + session.value +
+    '&doc=' + format + '&lang=' + (props.lang == 'en' ? 'en' : 'zh') +
+    '&confirm=' + (props.confirmReading ? '1' : '0') + '&src=' + encodeURIComponent(src)
+}
+
+// The iOS host treats a fragment as part of the packaged file path. Start
+// after the local page loads and keep the document out of the navigation URL.
+function loaded(event: UniWebViewLoadEvent) {
+  const path = event.detail.src
+  if (!path.endsWith('/uni_modules/file-viewer/static/index.html') ||
+      (!path.startsWith('file:') && !path.startsWith('/'))) {
+    fail()
+    return
+  }
+  reader.value?.evalJS('window.fileViewerOpen(' + JSON.stringify(query) + ')')
+}
+
+// The WebView never chooses a filesystem path. Only the validated host
+// document and the fixed presentation Worker may cross this bridge.
+function transfer(kind: string, path: string) {
+  const id = session.value
+  const fs = uni.getFileSystemManager()
+  const reject = () => { if (id == session.value) fail() }
+  fs.getFileInfo({
+    filePath: path,
+    fail: () => reject(),
+    success: info => {
+      if (id != session.value || failed.value) return
+      if (info.size <= 0 || info.size > 33554432) {
+        reject()
+        return
+      }
+      fs.readFile({
+        filePath: path, encoding: 'base64',
+        fail: () => reject(),
+        success: result => {
+          if (id != session.value || failed.value) return
+          const data = (result.data as string).replace(/\s/g, '')
+          if (data.length != Math.ceil(info.size / 3) * 4) {
+            reject()
+            return
+          }
+          // Align the boundary with base64 groups and avoid a single large
+          // evalJS invocation. Only JSON-encoded values enter the call.
+          for (let i = 0; i < data.length; i += 262144) {
+            const chunk = data.substring(i, Math.min(data.length, i + 262144))
+            reader.value?.evalJS('window.fileViewerChunk(' + JSON.stringify(id) + ',' +
+              JSON.stringify(kind) + ',' + (i / 4 * 3).toString() + ',' +
+              info.size.toString() + ',' + JSON.stringify(chunk) + ')')
+          }
+        },
+      })
+    },
+  })
+}
+
+function receive(event: UniWebViewMessageEvent) {
+  const messages = event.detail.data
+  if (messages.length > 32) return
+  for (const item of messages) {
+    if (failed.value || item['version'] != 1 ||
+        item['session'] != session.value || item['document'] != format) continue
+    const type = item['type']
+    if (type == 'reader.need-file' && !sentFile && !ready) {
+      sentFile = true
+      transfer('need-file', props.src)
+    } else if (type == 'reader.need-presentation-worker' && sentFile && !sentWorker && !ready) {
+      sentWorker = true
+      transfer('need-presentation-worker', '/uni_modules/file-viewer/static/vendor/pptx/pptx.worker.js')
+    } else if (type == 'reader.error') {
+      fail()
+    } else if (type == 'reader.ready' && sentFile && !ready) {
+      ready = true
+      emit('ready', { format: format })
+    } else if (type == 'reader.request-confirmation' && props.confirmReading && ready && !requested) {
+      requested = true
+      emit('request-confirmation', { format: format })
+    }
+  }
+}
+
+watch((): string => props.src + '|' + props.lang + '|' + props.confirmReading.toString(), () => openDocument())
+onMounted(() => openDocument())
+onUnmounted(() => { session.value = '' })
+</script>
+
+<style>
+.fv-host { flex: 1; background-color: #f5f8fc; }
+.fv-reader { flex: 1; }
+.fv-error { padding: 16px; color: #aa3545; }
+</style>

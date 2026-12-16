@@ -26,9 +26,11 @@
 </template>
 
 <script setup>
+import profile from '../../static/formats.json'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   MAX_BYTES,
+  privatePath,
   staticPath,
   formatOf,
   notice,
@@ -49,8 +51,8 @@ const frame = ref(null),
   title = ref('')
 const errorText = computed(() =>
   props.lang === 'en'
-    ? 'Cannot preview this file. Use a valid PDF or DOCX up to 32 MiB.'
-    : '无法预览，请检查文件路径，或换一份不超过 32 MiB 的 PDF 或 DOCX。',
+    ? 'Cannot preview this file. Check the included formats, file path and 32 MiB limit.'
+    : '无法预览，请检查是否已打包该格式、路径是否正确，或文件是否超过 32 MiB。',
 )
 let session,
   format,
@@ -67,9 +69,12 @@ function fail() {
 function open() {
   session = Date.now().toString(36) + '-' + (++sequence).toString(36)
   ready = requested = delivered = failed.value = false
-  const src = staticPath(props.src)
+  let src = staticPath(props.src, profile.formats)
+  // #ifdef APP-PLUS
+  src ||= privatePath(props.src, profile.formats)
+  // #endif
   title.value = props.file ? props.file.name : props.src.split('/').pop()
-  format = formatOf(title.value)
+  format = formatOf(title.value, profile.formats)
   if (!format || (props.file ? !!props.src : !src)) return fail()
   const path = 'uni_modules/file-viewer/static/index.html'
   let root = ''
@@ -102,7 +107,7 @@ function open() {
 }
 function receive(data, sender) {
   if (failed.value) return
-  const type = notice(data, session, format)
+  const type = notice(data, session, format, profile.formats)
   if (type === 'error') return fail()
   if (type === 'ready' && !ready) {
     ready = true

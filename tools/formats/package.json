@@ -1,0 +1,17 @@
+{
+  "name": "file-viewer-uniapp-format-builder",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@file-viewer/core": "3.4.1",
+    "@file-viewer/preset-all": "3.4.1",
+    "@file-viewer/renderer-binary": "3.4.1",
+    "@file-viewer/renderer-design": "3.4.1",
+    "@file-viewer/renderer-dicom": "3.4.1",
+    "@file-viewer/renderer-signature": "3.4.1",
+    "bpmn-js": "18.33.1",
+    "@file-viewer/web": "3.4.1",
+    "@file-viewer/web-full": "3.4.1",
+    "esbuild": "0.28.2"
+  }
+}

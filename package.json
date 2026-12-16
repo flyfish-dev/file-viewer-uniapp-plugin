@@ -1,16 +1,20 @@
 {
   "name": "file-viewer-uniapp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "setup:formats": "npm ci --prefix tools/formats --ignore-scripts --no-audit --no-fund",
+    "test:formats": "node --test tools/formats/*.test.mjs",
+    "test:formats:browser": "node tools/formats-browser.mjs",
     "build:viewer": "node tools/bundle.mjs",
     "build:h5": "npm run build:viewer && uni build -p h5",
     "build:app": "npm run build:viewer && uni build -p app",
     "dev:h5": "npm run build:viewer && uni -p h5 --host 127.0.0.1",
     "test:browser": "node tools/browser.mjs",
+    "test:bridge": "node tools/native-bridge-browser.mjs",
     "check:build": "node tools/check.mjs",
     "pack:plugin": "node tools/archive.mjs"
   },
@@ -19,7 +23,6 @@
     "@dcloudio/uni-app-plus": "3.0.0-5030920261208002",
     "@dcloudio/uni-components": "3.0.0-5030920261208002",
     "@dcloudio/uni-h5": "3.0.0-5030920261208002",
-    "@dcloudio/uni-webview-js": "0.0.3",
     "@file-viewer/core": "3.4.1",
     "@file-viewer/renderer-pdf": "3.4.1",
     "@file-viewer/renderer-word": "3.4.1",
@@ -31,6 +34,8 @@
     "esbuild": "0.20.2",
     "fflate": "0.8.2",
     "playwright-core": "1.57.0",
+    "rollup": "4.70.2",
+    "systemjs": "6.15.1",
     "vite": "5.2.8"
   }
 }

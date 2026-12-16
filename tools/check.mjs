@@ -14,10 +14,18 @@ const component = 'src/' + plugin + '/components/' + manifest.id + '/' + manifes
 assert.ok((await readFile(component, 'utf8')).includes(plugin + '/static/index.html'))
 assert.equal(manifest.dcloudext.type, 'component-vue')
 assert.equal(manifest.dcloudext.sale.regular.price, '0.00')
+assert.equal(manifest.dcloudext.sale.sourcecode.price, '0.00')
+const page = plugin + '/pages/preview/preview'
+assert.ok((await readJson('src/pages.json')).pages.some(entry => entry.path === page))
+assert.ok((await readFile('src/' + plugin + '/index.js', 'utf8')).includes('/' + page))
+assert.ok((await readFile(component.replace(/\.vue$/, '.uvue'), 'utf8')).includes(plugin + '/static/index.html'))
 assert.ok(
   manifest.keywords.length <= 5 &&
     Object.values(manifest.dcloudext.declaration).every(Boolean),
 )
+const {formats, classic} = await readJson('src/' + plugin + '/static/formats.json')
+assert.ok(formats.length > 0 && formats.every(x => /^[a-z0-9]+$/.test(x)))
+assert.deepEqual(formats, [...new Set(formats)].sort())
 const files = (
   await readdir('src/' + plugin + '/static', {
     recursive: true,
@@ -35,20 +43,22 @@ for (const dep of inventory) {
   ) {
     assert.equal(dep.version, project.dependencies['@file-viewer/core'])
   }
-  assert.ok(dep.notices.length || dep.name === '@dcloudio/uni-webview-js')
+  assert.ok(dep.notices.length)
 }
 for (const name of [
   'index.html',
   'reader.js',
   'native-bridge.js',
-  'docx.js',
-  'pdf.js',
-  'pdf/pdf.worker.mjs',
-  'pdf/LICENSE',
-  'pdf/NOTICE',
-  'pdf/cmaps/LICENSE',
-  'pdf/wasm/LICENSE_OPENJPEG',
-  'pdf/standard_fonts/LICENSE_FOXIT',
+  'formats.json',
+  ...(classic ? formats.map(ext => ext + '.js') : ['engine.js', 'loader.js', 'licenses/THIRD_PARTY_LICENSES.txt']),
+  ...(classic && formats.includes('pdf') ? [
+    'pdf/pdf.worker.mjs',
+    'pdf/LICENSE',
+    'pdf/NOTICE',
+    'pdf/cmaps/LICENSE',
+    'pdf/wasm/LICENSE_OPENJPEG',
+    'pdf/standard_fonts/LICENSE_FOXIT',
+  ] : []),
 ]) {
   assert.ok((await stat('src/' + plugin + '/static/' + name)).size)
 }
@@ -62,7 +72,9 @@ for (const target of ['h5', 'app']) {
       target + ' asset mismatch: ' + path,
     )
   }
-  for (const format of ['pdf', 'docx']) {
+  const built = await readdir(join(dir, plugin, 'static'), { recursive: true, withFileTypes: true })
+  assert.equal(built.filter(f => f.isFile()).length, files.length, 'stale assets in ' + target)
+  for (const format of ['pdf', 'docx'].filter(ext => formats.includes(ext))) {
     const path = '/static/field-notes.' + format
     assert.ok((await readFile('src' + path)).equals(await readFile(dir + path)))
   }
